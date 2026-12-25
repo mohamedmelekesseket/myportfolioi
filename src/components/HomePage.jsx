@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import Header from "../components/HeaderBar";
+import { createElement, useEffect, useRef, useState } from "react";
 
 /* ---------------- Icons (inline, dependency-free) ---------------- */
 
@@ -13,24 +12,13 @@ const icon = (path, extra) => (props) => (
     strokeWidth="1.8"
     strokeLinecap="round"
     strokeLinejoin="round"
+    className={props.className}
   >
     {path}
     {extra}
   </svg>
 );
 
-const PinIcon = icon(
-  <>
-    <path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" />
-    <circle cx="12" cy="9.5" r="2.4" />
-  </>
-);
-const CapIcon = icon(
-  <>
-    <path d="M2 9l10-4 10 4-10 4-10-4z" />
-    <path d="M6 11v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5" />
-  </>
-);
 const BadgeIcon = icon(
   <>
     <circle cx="12" cy="8" r="5.2" />
@@ -41,12 +29,6 @@ const CodeIcon = icon(
   <>
     <path d="M8 6l-5.5 6L8 18" />
     <path d="M16 6l5.5 6L16 18" />
-  </>
-);
-const KeyIcon = icon(
-  <>
-    <circle cx="7.5" cy="15.5" r="4.5" />
-    <path d="M10.6 12.4L20 3M17 6l3 3M14 9l2.5 2.5" />
   </>
 );
 const DbIcon = icon(
@@ -95,11 +77,34 @@ const ExternalIcon = icon(
 
 /* ---------------- Data ---------------- */
 
-const ABOUT_INFO = [
-  { icon: PinIcon, label: "LOCATION", value: "Tunis, Tunisia" },
-  { icon: CapIcon, label: "EDUCATION", value: "B.Sc. Computer Science — ESEN" },
-  { icon: BadgeIcon, label: "CERTIFIED", value: "GOMYCODE Bootcamp 2025" },
+const SERVICES = [
+  {
+    icon: GlobeIcon,
+    title: "Full-stack web apps",
+    desc: "From a thoughtful interface to the database behind it. I build complete web applications with React, Next.js, and Node.js.",
+    stack: "React / Next.js / Node.js",
+  },
+  {
+    icon: PhoneIcon,
+    title: "Mobile experiences",
+    desc: "Connected mobile applications for iOS and Android, built with React Native and Expo on a shared REST API.",
+    stack: "React Native / Expo",
+  },
+  {
+    icon: BriefIcon,
+    title: "E-commerce platforms",
+    desc: "Product catalogs, shopping carts, orders, and admin spaces. Everything a business needs to sell and manage online.",
+    stack: "MERN / Commerce / Admin",
+  },
+  {
+    icon: CloudIcon,
+    title: "APIs & deployment",
+    desc: "REST APIs, authentication, and role-based access. Shipped with Docker, CI/CD, and modern cloud tools.",
+    stack: "REST / Docker / Linux",
+  },
 ];
+
+const TOOLKIT = ["React", "Next.js", "Node.js", "React Native", "MongoDB", "TypeScript"];
 
 const EXPERIENCE = [
   {
@@ -170,19 +175,19 @@ const SKILLS = [
     items: ["JavaScript (ES6+)", "TypeScript", "React.js", "Next.js", "HTML5", "CSS3", "Tailwind CSS", "Framer Motion", "Bootstrap"],
   },
   {
-    icon: KeyIcon,
-    title: "Backend",
-    items: ["Node.js", "Express.js", "REST APIs", "NextAuth.js", "JWT Auth"],
+    icon: PhoneIcon,
+    title: "Mobile",
+    items: ["React Native", "Expo", "Expo Router"],
   },
   {
     icon: DbIcon,
-    title: "Database",
-    items: ["MongoDB", "PostgreSQL", "Prisma ORM", "SQL", "NoSQL"],
+    title: "Backend & data",
+    items: ["Node.js", "Express.js", "REST APIs", "NextAuth.js", "JWT", "MongoDB", "PostgreSQL", "Prisma", "SQL"],
   },
   {
     icon: CloudIcon,
-    title: "DevOps & Cloud",
-    items: ["Docker", "Linux", "VPS", "CI/CD", "Vercel", "Cloudinary", "AWS Basics"],
+    title: "Deployment & tools",
+    items: ["Docker", "Linux", "VPS", "CI/CD", "Vercel", "Cloudinary", "Git", "Postman", "AWS basics"],
   },
 ];
 
@@ -215,81 +220,67 @@ function useReveal(options) {
   return ref;
 }
 
-function Reveal({ as: Tag = "div", stagger = false, className = "", children, ...rest }) {
+function Reveal({ stagger = false, className = "", children, ...rest }) {
   const ref = useReveal();
   const base = stagger ? "reveal-stagger" : "reveal";
   return (
-    <Tag ref={ref} className={`${base} ${className}`.trim()} {...rest}>
+    <div ref={ref} className={`${base} ${className}`.trim()} {...rest}>
       {children}
-    </Tag>
+    </div>
   );
 }
 
-/* ---------------- Terminal typing effect ---------------- */
-
-const TERMINAL_LINES = [
-  { tokens: [["punc", "const "], ["var", "developer "], ["punc", "= {"]] },
-  { tokens: [["prop", "  name"], ["punc", ": "], ["str", '"Mohamed Melek Esseket"'], ["punc", ","]] },
-  { tokens: [["prop", "  role"], ["punc", ": "], ["str", '"Full-Stack Developer"'], ["punc", ","]] },
-  { tokens: [["prop", "  stack"], ["punc", ": ["], ["str", '"MERN"'], ["punc", ", "], ["str", '"Next.js"'], ["punc", "],"]] },
-  { tokens: [["prop", "  status"], ["punc", ": "], ["fn", "available"], ["punc", "(),"]] },
-  { tokens: [["punc", "};"]] },
-];
-
-function Terminal() {
-  const [visibleLines, setVisibleLines] = useState(0);
-  const ref = useReveal({ threshold: 0.4 });
-  const [started, setStarted] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setStarted(true);
-      },
-      { threshold: 0.4 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [ref]);
-
-  useEffect(() => {
-    if (!started) return;
-    if (visibleLines >= TERMINAL_LINES.length) return;
-    const t = setTimeout(() => setVisibleLines((v) => v + 1), 320);
-    return () => clearTimeout(t);
-  }, [started, visibleLines]);
+function HeroArtwork() {
+  const [isPaused, setIsPaused] = useState(false);
 
   return (
-    <div ref={ref} className="terminal reveal">
-      <div className="terminal-bar">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span className="filename">profile.js</span>
-      </div>
-      <div className="terminal-body">
-        {TERMINAL_LINES.slice(0, visibleLines).map((line, i) => (
-          <div key={i}>
-            <span className="ln">{i + 1}</span>
-            {line.tokens.map(([kind, text], j) => (
-              <span key={j} className={`tok-${kind}`}>
-                {text}
-              </span>
-            ))}
-            {i === visibleLines - 1 && visibleLines < TERMINAL_LINES.length && (
-              <span className="cursor-blink"></span>
-            )}
-          </div>
+    <div className="hero-art">
+      <div className="hero-orbit hero-orbit-outer" aria-hidden="true" />
+      <div className="hero-orbit hero-orbit-inner" aria-hidden="true" />
+      <span className="hero-spark hero-spark-one" aria-hidden="true">+</span>
+      <span className="hero-spark hero-spark-two" aria-hidden="true">+</span>
+      <div className={`hero-stack${isPaused ? " is-paused" : ""}`} aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((layer) => (
+          <span
+            key={layer}
+            className={`hero-stack-layer layer-${layer}`}
+          />
         ))}
-        {visibleLines >= TERMINAL_LINES.length && (
-          <div>
-            <span className="ln"></span>
-            <span className="cursor-blink"></span>
-          </div>
-        )}
+        <div className="hero-stack-top">
+          <span className="hero-stack-inset" />
+        </div>
       </div>
+      <span className="hero-art-caption">
+        THINK. BUILD. REFINE.
+      </span>
+      <span className="hero-art-note">
+        <span className="hero-art-note-arrow" aria-hidden="true">↗</span>
+        <span>
+        Made to connect.
+        <br />
+        Built to last.
+        </span>
+      </span>
+      <span className="hero-art-coordinates" aria-hidden="true">
+        36.8065° N / 10.1815° E
+      </span>
+      <button
+        type="button"
+        className="hero-art-control"
+        aria-label={isPaused ? "Resume stack animation" : "Pause stack animation"}
+        aria-pressed={isPaused}
+        onClick={() => setIsPaused((paused) => !paused)}
+      >
+        {isPaused ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path className="play-icon" d="M8 5v14l11-7z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6v12M15 6v12" />
+          </svg>
+        )}
+      </button>
     </div>
   );
 }
@@ -299,24 +290,31 @@ function Terminal() {
 export default function Home() {
   return (
     <>
-      <Header />
-      <main id="home">
+      <main id="home" className="portfolio-main">
         {/* HERO */}
         <section className="hero">
+          <div className="container hero-meta">
+            <span className="hero-meta-role">
+              <span className="hero-meta-rule"></span>
+              FULL-STACK &amp; MOBILE DEVELOPER
+            </span>
+            <span className="hero-meta-location">
+              <span className="hero-meta-dot"></span>
+              BASED IN TUNIS, TUNISIA
+            </span>
+          </div>
           <div className="container hero-grid">
             <div>
-              <span className="hero-badge">
-                <span className="pulse"></span>
-                Available for new opportunities
-              </span>
+              <p className="hero-greeting">Hello, I’m Mohamed Melek.</p>
               <h1 className="hero-title">
-                Mohamed Melek
+                Ideas into
                 <br />
-                <span className="grad">Esseket</span>
+                interfaces.
+                <br />
+                <em className="grad">And beyond.</em>
               </h1>
               <p className="hero-sub">
-                Full-Stack Web Developer specializing in the <b>MERN Stack</b> and{" "}
-                <b>Next.js</b>. Building modern, scalable web applications.
+                I build complete digital experiences — from the first pixel to the final deployment.
               </p>
               <div className="hero-cta">
                 <a
@@ -327,7 +325,7 @@ export default function Home() {
                     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  View Projects
+                  Explore my work <ArrowUpRight size={17} />
                 </a>
                 <a
                   href="#contact"
@@ -337,7 +335,7 @@ export default function Home() {
                     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  Get in touch
+                  What I can do <ArrowUpRight size={17} />
                 </a>
               </div>
               <div className="hero-socials">
@@ -352,7 +350,30 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <Terminal />
+            <HeroArtwork />
+          </div>
+        </section>
+
+        <section className="tool-marquee" aria-label="Technology toolkit">
+          <div className="tool-marquee-top">
+            <span>WEB. MOBILE. EVERYTHING IN BETWEEN.</span>
+            <a href="#about">SCROLL TO DISCOVER <span aria-hidden="true">↓</span></a>
+          </div>
+          <div className="tool-marquee-content">
+            <span className="tool-marquee-label">MY EVERYDAY TOOLKIT</span>
+            <div className="tool-marquee-window">
+              <div className="tool-marquee-track">
+                {[0, 1].map((copy) => (
+                  <div className="tool-marquee-set" key={copy} aria-hidden={copy === 1}>
+                    {TOOLKIT.map((tool) => (
+                      <span className="tool-marquee-item" key={tool}>
+                        {tool}<span aria-hidden="true">✳</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -360,9 +381,8 @@ export default function Home() {
         <section id="about" className="section">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">01</span>
-              <h2>About</h2>
-              <span className="rule"></span>
+              <span className="file-tag">01 / ABOUT ME</span>
+              <h2>Not just code.<br /><em>Real capabilities.</em></h2>
             </Reveal>
 
             <Reveal>
@@ -375,14 +395,60 @@ export default function Home() {
               </p>
             </Reveal>
 
-            <Reveal as="div" stagger className="info-grid">
-              {ABOUT_INFO.map(({ icon: Icon, label, value }) => (
-                <div className="info-card" key={label}>
-                  <div className="icon-wrap">
-                    <Icon />
+          </div>
+        </section>
+
+        <section className="services-strip" aria-label="What I do">
+          {SERVICES.map((service, index) => (
+            <article className="service-item" key={service.title}>
+              <div className="service-top">
+                {createElement(service.icon)}
+                <span>{String(index + 1).padStart(2, "0")}</span>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+              <span className="service-stack">{service.stack}</span>
+            </article>
+          ))}
+        </section>
+
+        {/* PROJECTS */}
+        <section id="projects" className="section">
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="file-tag">02 / SELECTED WORK</span>
+              <h2>Built with purpose.<br /><em>Made for people.</em></h2>
+              <span className="rule"></span>
+            </Reveal>
+
+            <Reveal stagger className="projects-grid">
+              {PROJECTS.map((project, index) => (
+                <div className="project-card" key={project.title}>
+                  <div className={`project-art project-art-${index + 1}`} aria-hidden="true">
+                    <span className="project-art-mark">{index === 0 ? "tirjet" : index === 1 ? "ES" : "SUPPORT"}</span>
+                    <span className="project-art-caption">{index === 0 ? "ARTISANS. STORIES. HERITAGE." : index === 1 ? "EVERYDAY. ELEVATED." : "EVERY REQUEST. A CLEAR RESOLUTION."}</span>
+                    {index === 2 && <span className="project-art-progress"></span>}
                   </div>
-                  <div className="label">{label}</div>
-                  <div className="value">{value}</div>
+                  <div className="project-details">
+                    <div className="project-top">
+                      <div className="project-icon">
+                        <BriefIcon />
+                      </div>
+                      <div className="project-link">
+                        <ArrowUpRight size={15} />
+                      </div>
+                    </div>
+                    <div className="project-category">{project.category}</div>
+                    <h3>{project.title}</h3>
+                    <p>{project.desc}</p>
+                    <div className="tag-row">
+                      {project.tags.map((tag) => (
+                        <span className="tag" key={tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ))}
             </Reveal>
@@ -393,14 +459,14 @@ export default function Home() {
         <section id="experience" className="section alt">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">02</span>
-              <h2>Experience</h2>
+              <span className="file-tag">03 / EXPERIENCE</span>
+              <h2>Hands-on work.<br /><em>End-to-end thinking.</em></h2>
               <span className="rule"></span>
             </Reveal>
 
             <div className="timeline">
               {EXPERIENCE.map((job) => (
-                <Reveal as="div" className="timeline-item" key={job.role + job.period}>
+                <Reveal className="timeline-item" key={job.role + job.period}>
                   <div className="timeline-head">
                     <span className="timeline-period">{job.period}</span>
                     <span className="timeline-tag">{job.tag}</span>
@@ -421,62 +487,26 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PROJECTS */}
-        <section id="projects" className="section">
-          <div className="container">
-            <Reveal className="section-head">
-              <span className="file-tag">03</span>
-              <h2>Projects</h2>
-              <span className="rule"></span>
-            </Reveal>
-
-            <Reveal as="div" stagger className="projects-grid">
-              {PROJECTS.map((project) => (
-                <div className="project-card" key={project.title}>
-                  <div className="project-top">
-                    <div className="project-icon">
-                      <BriefIcon />
-                    </div>
-                    <div className="project-link">
-                      <ArrowUpRight size={15} />
-                    </div>
-                  </div>
-                  <div className="project-category">{project.category}</div>
-                  <h3>{project.title}</h3>
-                  <p>{project.desc}</p>
-                  <div className="tag-row">
-                    {project.tags.map((tag) => (
-                      <span className="tag" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </Reveal>
-          </div>
-        </section>
-
         {/* SKILLS */}
         <section id="skills" className="section alt">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">04</span>
-              <h2>Skills &amp; Tools</h2>
+              <span className="file-tag">04 / SKILLS &amp; LEARNING</span>
+              <h2>The tools behind<br /><em>the possibilities.</em></h2>
               <span className="rule"></span>
             </Reveal>
 
-            <Reveal as="div" stagger className="skills-grid">
-              {SKILLS.map(({ icon: Icon, title, items }) => (
-                <div className="skill-card" key={title}>
+            <Reveal stagger className="skills-grid">
+              {SKILLS.map((skill) => (
+                <div className="skill-card" key={skill.title}>
                   <div className="skill-card-head">
                     <div className="icon-wrap">
-                      <Icon />
+                      {createElement(skill.icon)}
                     </div>
-                    <h3>{title}</h3>
+                    <h3>{skill.title}</h3>
                   </div>
                   <div className="pill-row">
-                    {items.map((item) => (
+                    {skill.items.map((item) => (
                       <span className="pill" key={item}>
                         {item}
                       </span>
@@ -488,32 +518,20 @@ export default function Home() {
 
             <div className="secondary-grid">
               <Reveal className="skill-card">
-                <div className="skill-card-head">
-                  <div className="icon-wrap">
-                    <GlobeIcon />
-                  </div>
-                  <h3>Languages</h3>
-                </div>
-                <div>
-                  {LANGUAGES.map((lang) => (
-                    <div className="lang-row" key={lang.name}>
-                      <span className="lang-name">{lang.name}</span>
-                      <span className="lang-level">{lang.level}</span>
-                    </div>
-                  ))}
+                <div className="cert-item">
+                  <span className="cert-label">CERTIFICATION</span>
+                  <h4>Full-Stack Web Developer</h4>
+                  <p>GOMYCODE — April 2025</p>
                 </div>
               </Reveal>
 
-              <Reveal className="skill-card">
-                <div className="skill-card-head">
-                  <div className="icon-wrap">
-                    <BadgeIcon />
-                  </div>
-                  <h3>Certifications</h3>
-                </div>
-                <div className="cert-item">
-                  <h4>Full-Stack Web Developer</h4>
-                  <p>GOMYCODE — April 2025</p>
+              <Reveal className="skill-card language-card">
+                <div className="language-item">
+                  <span className="language-label">LANGUAGES</span>
+                  <h4>Ideas have no borders.</h4>
+                  <p>
+                    Arabic · English (B2) · French · Spanish
+                  </p>
                 </div>
               </Reveal>
             </div>
@@ -521,17 +539,16 @@ export default function Home() {
         </section>
 
         {/* CONTACT */}
-        <section id="contact" className="section">
-          <div className="container">
-            <Reveal className="section-head">
-              <span className="file-tag">05</span>
-              <h2>Let&apos;s build something</h2>
-              <span className="rule"></span>
-            </Reveal>
-
+        <section id="contact" className="contact-section">
             <Reveal className="contact-panel">
-              <h3>Have a project in mind?</h3>
-              <p>I&apos;m open to freelance work, collaborations and full-time opportunities. Let&apos;s talk.</p>
+              <div className="contact-panel-top">
+                <span>HAVE SOMETHING IN MIND?</span>
+                <span>TUNIS, TUNISIA ↗</span>
+              </div>
+              <div className="contact-title-wrap">
+                <h3>Let&apos;s make<br />it happen.</h3>
+                <ArrowUpRight className="contact-arrow" size={76} />
+              </div>
               <div className="contact-cta">
                 <a className="btn btn-primary" href="mailto:meleksaket2003@gmail.com">
                   <MailIconWrap />
@@ -552,13 +569,14 @@ export default function Home() {
                 <a href="#home">
                   <ExternalIcon size={16} /> Portfolio
                 </a>
+                <span className="contact-signoff">From your idea. To something real.</span>
               </div>
             </Reveal>
-          </div>
         </section>
 
         <footer className="site-footer">
-          © 2026 Mohamed Melek Esseket. Crafted with care.
+          <span>Thoughtfully built. Always evolving.</span>
+          <a href="#home">BACK TO TOP ↗</a>
         </footer>
       </main>
     </>

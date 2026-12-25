@@ -1,21 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import es from '../images/es1.png'
 const NAV_ITEMS = [
-  { id: "about", label: "about.jsx" },
-  { id: "experience", label: "experience.jsx" },
-  { id: "projects", label: "projects.jsx" },
-  { id: "skills", label: "skills.jsx" },
-  { id: "contact", label: "contact.jsx" },
+  { id: "about", label: "About" },
+  { id: "projects", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
 ];
-
-function MailIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M3 7l9 6 9-6" />
-    </svg>
-  );
-}
 
 function MenuIcon() {
   return (
@@ -87,13 +76,7 @@ export default function Header() {
               handleNavClick("home");
             }}
           >
-            <img src={es} width={'200px'} height={'70px'} alt="" />
-            {/* <span className="dot-cluster">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-            Melek<span className="accent">.</span> */}
+            melek<span className="brand-mark">°</span>
           </a>
 
           <nav className="tab-nav" aria-label="Primary">
@@ -118,8 +101,8 @@ export default function Header() {
                 handleNavClick("contact");
               }}
             >
-              <MailIcon />
-              Hire me
+              Let's talk
+              <span aria-hidden="true">↗</span>
             </a>
             <button
               className="menu-toggle"
@@ -152,8 +135,8 @@ export default function Header() {
             handleNavClick("contact");
           }}
         >
-          <MailIcon />
-          Hire me
+          Let's talk
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </>
