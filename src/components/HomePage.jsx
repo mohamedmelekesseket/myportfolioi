@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState, createContext, useContext } from "react";
 
 /* ---------------- Icons (inline, dependency-free) ---------------- */
 
@@ -65,7 +65,12 @@ const LinkedinIcon = icon(
   </>
 );
 const PhoneIcon = icon(
-  <path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1v3.4c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.4 0 .8-.2 1.1L6.6 10.8z" />
+  <>
+    <rect x="5" y="2" width="14" height="20" rx="2.5" ry="2.5" />
+    <path d="M12 18h.01" />
+    <path d="M8 2v2" />
+    <path d="M16 2v2" />
+  </>
 );
 const ExternalIcon = icon(
   <>
@@ -75,32 +80,279 @@ const ExternalIcon = icon(
   </>
 );
 
+/* ---------------- Language Context ---------------- */
+
+const LanguageContext = createContext();
+
+const translations = {
+  en: {
+    hero: {
+      role: "FULL-STACK & MOBILE DEVELOPER",
+      location: "BASED IN TUNIS, TUNISIA",
+      greeting: "{t('hero.greeting')}",
+      title: "Ideas into interfaces.",
+      titleAccent: "And beyond.",
+      subtitle: "I create complete digital experiences — from the first pixel to final deployment.",
+      exploreWork: "Explore my work",
+      whatICanDo: "What I can do",
+      toolkit: "MY DAILY TOOLKIT",
+      scrollDiscover: "DISCOVER",
+      webMobile: "WEB. MOBILE. EVERYTHING IN BETWEEN."
+    },
+    services: {
+      webApps: {
+        title: "Full-stack web apps",
+        desc: "From a thoughtful interface to the database behind it. I build complete web applications with React, Next.js, and Node.js.",
+        stack: "React / Next.js / Node.js"
+      },
+      mobile: {
+        title: "Mobile experiences",
+        desc: "Connected mobile applications for iOS and Android, built with React Native and Expo on a shared REST API.",
+        stack: "React Native / Expo"
+      },
+      ecommerce: {
+        title: "E-commerce platforms",
+        desc: "Product catalogs, shopping carts, orders, and admin spaces. Everything a business needs to sell and manage online.",
+        stack: "MERN / Commerce / Admin"
+      },
+      apis: {
+        title: "APIs & deployment",
+        desc: "REST APIs, authentication, and role-based access. Shipped with Docker, CI/CD, and modern cloud tools.",
+        stack: "REST / Docker / Linux"
+      }
+    },
+    contact: {
+      title: "HAVE SOMETHING IN MIND?",
+      location: "TUNIS, TUNISIA ↗",
+      mainTitle: "Let's make it happen.",
+      email: "meleksaket2003@gmail.com",
+      phone: "+216 99 993 286",
+      github: "GitHub",
+      linkedin: "LinkedIn",
+      portfolio: "Portfolio",
+      signoff: "From your idea. To something real."
+    },
+    footer: {
+      text: "Thoughtfully built. Always evolving.",
+      backToTop: "BACK TO TOP ↗"
+    },
+    langModal: {
+      title: "Choose <span>Language</span>",
+      subtitle: "Select your preferred language",
+      english: "English",
+      french: "Français"
+    },
+    nav: {
+      about: "About",
+      projects: "Work",
+      experience: "Experience",
+      skills: "Skills",
+      contact: "Let's talk"
+    },
+    about: {
+      tag: "01 / ABOUT ME",
+      title: "Not just code.",
+      subtitle: "Real capabilities.",
+      description: "Motivated Full-Stack Web Developer specializing in the MERN Stack (MongoDB, Express.js, React.js, Node.js) and Next.js. Experienced in developing modern, responsive web applications, e-commerce platforms, and enterprise systems. Passionate about creating scalable solutions and continuously improving my craft."
+    },
+    projects: {
+      tag: "02 / SELECTED WORK",
+      title: "Built with purpose.",
+      subtitle: "Made for people.",
+      tirjetCaption: "ARTISANS. STORIES. HERITAGE.",
+      esCaption: "EVERYDAY. ELEVATED.",
+      supportCaption: "EVERY REQUEST. A CLEAR RESOLUTION."
+    },
+    experience: {
+      tag: "03 / EXPERIENCE",
+      title: "Hands-on work.",
+      subtitle: "End-to-end thinking."
+    },
+    skills: {
+      tag: "04 / SKILLS & LEARNING",
+      title: "The tools behind",
+      subtitle: "the possibilities.",
+      certification: "CERTIFICATION",
+      certificationTitle: "Full-Stack Web Developer",
+      certificationOrg: "GOMYCODE — April 2025",
+      languagesLabel: "LANGUAGES",
+      languagesTitle: "Ideas have no borders.",
+      languagesText: "Arabic · English (B2) · French · Spanish"
+    }
+  },
+  fr: {
+    hero: {
+      role: "DÉVELOPPEUR FULL-STACK & MOBILE",
+      location: "BASE À TUNIS, TUNISIE",
+      greeting: "{t('hero.greeting')}",
+      title: "Des idées en interfaces.",
+      titleAccent: "Et au-delà.",
+      subtitle: "Je crée des expériences numériques complètes — du premier pixel au déploiement final.",
+      exploreWork: "Explorer mon travail",
+      whatICanDo: "Ce que je peux faire",
+      toolkit: "MON QUOTIDIEN",
+      scrollDiscover: "DÉCOUVRIR",
+      webMobile: "WEB. MOBILE. TOUT CE QUI EST ENTRE."
+    },
+    services: {
+      webApps: {
+        title: "Applications web full-stack",
+        desc: "De l'interface réfléchie à la base de données qui la soutient. Je crée des applications web complètes avec React, Next.js et Node.js.",
+        stack: "React / Next.js / Node.js"
+      },
+      mobile: {
+        title: "Expériences mobiles",
+        desc: "Applications mobiles connectées pour iOS et Android, construites avec React Native et Expo sur une API REST partagée.",
+        stack: "React Native / Expo"
+      },
+      ecommerce: {
+        title: "Plateformes e-commerce",
+        desc: "Catalogues de produits, paniers d'achat, commandes et espaces d'administration. Tout ce dont une entreprise a besoin pour vendre et gérer en ligne.",
+        stack: "MERN / Commerce / Admin"
+      },
+      apis: {
+        title: "APIs & déploiement",
+        desc: "APIs REST, authentification et accès basé sur les rôles. Livré avec Docker, CI/CD et outils cloud modernes.",
+        stack: "REST / Docker / Linux"
+      }
+    },
+    contact: {
+      title: "QUELQUE CHOSE EN TÊTE?",
+      location: "TUNIS, TUNISIE ↗",
+      mainTitle: "Faisons-le.",
+      email: "meleksaket2003@gmail.com",
+      phone: "+216 99 993 286",
+      github: "GitHub",
+      linkedin: "LinkedIn",
+      portfolio: "Portfolio",
+      signoff: "De votre idée. À quelque chose de réel."
+    },
+    footer: {
+      text: "Construit avec soin. Toujours en évolution.",
+      backToTop: "RETOUR EN HAUT ↗"
+    },
+    langModal: {
+      title: "Choisir la <span>langue</span>",
+      subtitle: "Sélectionnez votre langue préférée",
+      english: "Anglais",
+      french: "Français"
+    },
+    nav: {
+      about: "À propos",
+      projects: "Travail",
+      experience: "Expérience",
+      skills: "Compétences",
+      contact: "Parlons"
+    },
+    about: {
+      tag: "01 / À PROPOS DE MOI",
+      title: "Pas seulement du code.",
+      subtitle: "De vraies capacités.",
+      description: "Développeur Web Full-Stack motivé spécialisé dans la stack MERN (MongoDB, Express.js, React.js, Node.js) et Next.js. Expérimenté dans le développement d'applications web modernes et réactives, de plateformes e-commerce et de systèmes d'entreprise. Passionné par la création de solutions évolutives et l'amélioration continue de mon métier."
+    },
+    projects: {
+      tag: "02 / TRAVAUX SÉLECTIONNÉS",
+      title: "Construit avec un but.",
+      subtitle: "Fait pour les gens.",
+      tirjetCaption: "ARTISANS. HISTOIRES. PATRIMOINE.",
+      esCaption: "QUOTIDIEN. ÉLEVÉ.",
+      supportCaption: "CHAQUE DEMANDE. UNE RÉSOLUTION CLAIRE."
+    },
+    experience: {
+      tag: "03 / EXPÉRIENCE",
+      title: "Travail pratique.",
+      subtitle: "Pensée de bout en bout."
+    },
+    skills: {
+      tag: "04 / COMPÉTENCES & APPRENTISSAGE",
+      title: "Les outils derrière",
+      subtitle: "les possibilités.",
+      certification: "CERTIFICATION",
+      certificationTitle: "Développeur Web Full-Stack",
+      certificationOrg: "GOMYCODE — Avril 2025",
+      languagesLabel: "LANGUES",
+      languagesTitle: "Les idées n'ont pas de frontières.",
+      languagesText: "Arabe · Anglais (B2) · Français · Espagnol"
+    }
+  }
+};
+
+function LanguageProvider({ children }) {
+  const [language, setLanguage] = useState('en');
+  const [showModal, setShowModal] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('theme');
+    return savedTheme || 'light';
+  });
+
+  const t = (key) => {
+    const keys = key.split('.');
+    let value = translations[language];
+    for (const k of keys) {
+      value = value?.[k];
+    }
+    return value || key;
+  };
+
+  const selectLanguage = (lang) => {
+    setLanguage(lang);
+    setShowModal(false);
+  };
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t, showModal, setShowModal, selectLanguage, theme, toggleTheme }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within LanguageProvider');
+  }
+  return context;
+}
+
+export { LanguageProvider, useLanguage };
+
 /* ---------------- Data ---------------- */
 
-const SERVICES = [
+const getServices = (t) => [
   {
     icon: GlobeIcon,
-    title: "Full-stack web apps",
-    desc: "From a thoughtful interface to the database behind it. I build complete web applications with React, Next.js, and Node.js.",
-    stack: "React / Next.js / Node.js",
+    title: t('services.webApps.title'),
+    desc: t('services.webApps.desc'),
+    stack: t('services.webApps.stack'),
   },
   {
     icon: PhoneIcon,
-    title: "Mobile experiences",
-    desc: "Connected mobile applications for iOS and Android, built with React Native and Expo on a shared REST API.",
-    stack: "React Native / Expo",
+    title: t('services.mobile.title'),
+    desc: t('services.mobile.desc'),
+    stack: t('services.mobile.stack'),
   },
   {
     icon: BriefIcon,
-    title: "E-commerce platforms",
-    desc: "Product catalogs, shopping carts, orders, and admin spaces. Everything a business needs to sell and manage online.",
-    stack: "MERN / Commerce / Admin",
+    title: t('services.ecommerce.title'),
+    desc: t('services.ecommerce.desc'),
+    stack: t('services.ecommerce.stack'),
   },
   {
     icon: CloudIcon,
-    title: "APIs & deployment",
-    desc: "REST APIs, authentication, and role-based access. Shipped with Docker, CI/CD, and modern cloud tools.",
-    stack: "REST / Docker / Linux",
+    title: t('services.apis.title'),
+    desc: t('services.apis.desc'),
+    stack: t('services.apis.stack'),
   },
 ];
 
@@ -209,7 +461,6 @@ function useReveal(options) {
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.add("is-visible");
-          observer.unobserve(el);
         }
       },
       { threshold: 0.15, ...options }
@@ -360,6 +611,8 @@ function HeroArtwork() {
 /* ---------------- Page ---------------- */
 
 export default function Home() {
+  const { t } = useLanguage();
+
   return (
     <>
       <main id="home" className="portfolio-main">
@@ -368,25 +621,23 @@ export default function Home() {
           <div className="container hero-meta">
             <span className="hero-meta-role">
               <span className="hero-meta-rule"></span>
-              FULL-STACK &amp; MOBILE DEVELOPER
+              {t('hero.role')}
             </span>
             <span className="hero-meta-location">
               <span className="hero-meta-dot"></span>
-              BASED IN TUNIS, TUNISIA
+              {t('hero.location')}
             </span>
           </div>
           <div className="container hero-grid">
             <div>
               <p className="hero-greeting">Hello, I’m Mohamed Melek.</p>
               <h1 className="hero-title">
-                Ideas into
+                {t('hero.title')}
                 <br />
-                interfaces.
-                <br />
-                <em className="grad">And beyond.</em>
+                <em className="grad">{t('hero.titleAccent')}</em>
               </h1>
               <p className="hero-sub">
-                I build complete digital experiences — from the first pixel to the final deployment.
+                {t('hero.subtitle')}
               </p>
               <div className="hero-cta">
                 <a
@@ -397,7 +648,7 @@ export default function Home() {
                     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  Explore my work <ArrowUpRight size={17} />
+                  {t('hero.exploreWork')} <ArrowUpRight size={17} />
                 </a>
                 <a
                   href="#contact"
@@ -407,7 +658,7 @@ export default function Home() {
                     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  What I can do <ArrowUpRight size={17} />
+                  {t('hero.whatICanDo')} <ArrowUpRight size={17} />
                 </a>
               </div>
 
@@ -418,11 +669,11 @@ export default function Home() {
 
         <section className="tool-marquee" aria-label="Technology toolkit">
           <div className="tool-marquee-top">
-            <span>WEB. MOBILE. EVERYTHING IN BETWEEN.</span>
-            <a href="#about">SCROLL TO DISCOVER <span aria-hidden="true">↓</span></a>
+            <span>{t('hero.webMobile')}</span>
+            <a href="#about">{t('hero.scrollDiscover')} <span aria-hidden="true">↓</span></a>
           </div>
           <div className="tool-marquee-content">
-            <span className="tool-marquee-label">MY EVERYDAY TOOLKIT</span>
+            <span className="tool-marquee-label">{t('hero.toolkit')}</span>
             <div className="tool-marquee-window">
               <div className="tool-marquee-track">
                 {[0, 1].map((copy) => (
@@ -443,17 +694,13 @@ export default function Home() {
         <section id="about" className="section">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">01 / ABOUT ME</span>
-              <h2>Not just code.<br /><em>Real capabilities.</em></h2>
+              <span className="file-tag">{t('about.tag')}</span>
+              <h2>{t('about.title')}<br /><em>{t('about.subtitle')}</em></h2>
             </Reveal>
 
             <Reveal>
               <p className="about-copy">
-                Motivated Full-Stack Web Developer specializing in the <b>MERN Stack</b>{" "}
-                (MongoDB, Express.js, React.js, Node.js) and <b>Next.js</b>. Experienced in
-                developing modern, responsive web applications, e-commerce platforms, and
-                enterprise systems. Passionate about creating scalable solutions and
-                continuously improving my craft.
+                {t('about.description')}
               </p>
             </Reveal>
 
@@ -461,7 +708,7 @@ export default function Home() {
         </section>
 
         <section className="services-strip" aria-label="What I do">
-          {SERVICES.map((service, index) => (
+          {getServices(t).map((service, index) => (
             <article className="service-item" key={service.title}>
               <div className="service-top">
                 {createElement(service.icon)}
@@ -478,8 +725,8 @@ export default function Home() {
         <section id="projects" className="section">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">02 / SELECTED WORK</span>
-              <h2>Built with purpose.<br /><em>Made for people.</em></h2>
+              <span className="file-tag">{t('projects.tag')}</span>
+              <h2>{t('projects.title')}<br /><em>{t('projects.subtitle')}</em></h2>
               <span className="rule"></span>
             </Reveal>
 
@@ -488,7 +735,7 @@ export default function Home() {
                 <div className="project-card" key={project.title}>
                   <div className={`project-art project-art-${index + 1}`} aria-hidden="true">
                     <span className="project-art-mark">{index === 0 ? "tirjet" : index === 1 ? "ES" : "SUPPORT"}</span>
-                    <span className="project-art-caption">{index === 0 ? "ARTISANS. STORIES. HERITAGE." : index === 1 ? "EVERYDAY. ELEVATED." : "EVERY REQUEST. A CLEAR RESOLUTION."}</span>
+                    <span className="project-art-caption">{index === 0 ? t('projects.tirjetCaption') : index === 1 ? t('projects.esCaption') : t('projects.supportCaption')}</span>
                     {index === 2 && <span className="project-art-progress"></span>}
                   </div>
                   <div className="project-details">
@@ -521,8 +768,8 @@ export default function Home() {
         <section id="experience" className="section alt">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">03 / EXPERIENCE</span>
-              <h2>Hands-on work.<br /><em>End-to-end thinking.</em></h2>
+              <span className="file-tag">{t('experience.tag')}</span>
+              <h2>{t('experience.title')}<br /><em>{t('experience.subtitle')}</em></h2>
               <span className="rule"></span>
             </Reveal>
 
@@ -553,8 +800,8 @@ export default function Home() {
         <section id="skills" className="section alt">
           <div className="container">
             <Reveal className="section-head">
-              <span className="file-tag">04 / SKILLS &amp; LEARNING</span>
-              <h2>The tools behind<br /><em>the possibilities.</em></h2>
+              <span className="file-tag">{t('skills.tag')}</span>
+              <h2>{t('skills.title')}<br /><em>{t('skills.subtitle')}</em></h2>
               <span className="rule"></span>
             </Reveal>
 
@@ -581,18 +828,18 @@ export default function Home() {
             <div className="secondary-grid">
               <Reveal className="skill-card">
                 <div className="cert-item">
-                  <span className="cert-label">CERTIFICATION</span>
-                  <h4>Full-Stack Web Developer</h4>
-                  <p>GOMYCODE — April 2025</p>
+                  <span className="cert-label">{t('skills.certification')}</span>
+                  <h4>{t('skills.certificationTitle')}</h4>
+                  <p>{t('skills.certificationOrg')}</p>
                 </div>
               </Reveal>
 
               <Reveal className="skill-card language-card">
                 <div className="language-item">
-                  <span className="language-label">LANGUAGES</span>
-                  <h4>Ideas have no borders.</h4>
+                  <span className="language-label">{t('skills.languagesLabel')}</span>
+                  <h4>{t('skills.languagesTitle')}</h4>
                   <p>
-                    Arabic · English (B2) · French · Spanish
+                    {t('skills.languagesText')}
                   </p>
                 </div>
               </Reveal>
@@ -604,41 +851,41 @@ export default function Home() {
         <section id="contact" className="contact-section">
             <Reveal className="contact-panel">
               <div className="contact-panel-top">
-                <span>HAVE SOMETHING IN MIND?</span>
-                <span>TUNIS, TUNISIA ↗</span>
+                <span>{t('contact.title')}</span>
+                <span>{t('contact.location')}</span>
               </div>
               <div className="contact-title-wrap">
-                <h3>Let&apos;s make<br />it happen.</h3>
+                <h3>{t('contact.mainTitle')}</h3>
                 <ArrowUpRight className="contact-arrow" size={76} />
               </div>
               <div className="contact-cta">
                 <a className="btn btn-primary" href="mailto:meleksaket2003@gmail.com">
                   <MailIconWrap />
-                  meleksaket2003@gmail.com
+                  {t('contact.email')}
                 </a>
                 <a className="btn btn-ghost" href="tel:+21699993286">
                   <PhoneIcon size={16} />
-                  +216 99 993 286
+                  {t('contact.phone')}
                 </a>
               </div>
               <div className="contact-social">
                 <a href="https://github.com/" target="_blank" rel="noreferrer">
-                  <GithubIcon size={16} /> GitHub
+                  <GithubIcon size={16} /> {t('contact.github')}
                 </a>
                 <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
-                  <LinkedinIcon size={16} /> LinkedIn
+                  <LinkedinIcon size={16} /> {t('contact.linkedin')}
                 </a>
                 <a href="#home">
-                  <ExternalIcon size={16} /> Portfolio
+                  <ExternalIcon size={16} /> {t('contact.portfolio')}
                 </a>
-                <span className="contact-signoff">From your idea. To something real.</span>
+                <span className="contact-signoff">{t('contact.signoff')}</span>
               </div>
             </Reveal>
         </section>
 
         <footer className="site-footer">
-          <span>Thoughtfully built. Always evolving.</span>
-          <a href="#home">BACK TO TOP ↗</a>
+          <span>{t('footer.text')}</span>
+          <a href="#home">{t('footer.backToTop')}</a>
         </footer>
       </main>
     </>

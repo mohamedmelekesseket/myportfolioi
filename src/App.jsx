@@ -5,17 +5,19 @@ import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
 import HeaderBar from './components/HeaderBar'
-import HomePage from './components/HomePage'
+import HomePage, { LanguageProvider } from './components/HomePage'
 
 function App() {
 
   return (
-    <Router>
-      <HeaderBar/>
-      <Routes>
-        <Route path='/' element={<HomePage/>}/>
-      </Routes>
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <HeaderBar/>
+        <Routes>
+          <Route path='/' element={<HomePage/>}/>
+        </Routes>
+      </Router>
+    </LanguageProvider>
   )
 }
 
