@@ -231,55 +231,127 @@ function Reveal({ stagger = false, className = "", children, ...rest }) {
 }
 
 function HeroArtwork() {
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(true);
+
+  const surface =
+    "M174 199 L311 157 Q330 151 348 161 L458 225 Q480 238 459 248 L294 307 Q270 316 252 301 L165 224 Q146 208 174 199 Z";
 
   return (
     <div className="hero-art">
-      <div className="hero-orbit hero-orbit-outer" aria-hidden="true" />
-      <div className="hero-orbit hero-orbit-inner" aria-hidden="true" />
-      <span className="hero-spark hero-spark-one" aria-hidden="true">+</span>
-      <span className="hero-spark hero-spark-two" aria-hidden="true">+</span>
-      <div className={`hero-stack${isPaused ? " is-paused" : ""}`} aria-hidden="true">
-        {[0, 1, 2, 3, 4, 5].map((layer) => (
-          <span
-            key={layer}
-            className={`hero-stack-layer layer-${layer}`}
+      <svg
+        className="artwork-canvas"
+        viewBox="0 0 638 529"
+        role="img"
+        aria-label="Blue layered stack. Think. Build. Refine."
+      >
+        <defs>
+          <linearGradient id="layer-fill" x1="0" y1="0" x2="1" y2="0.5">
+            <stop offset="0" stopColor="var(--stack-light)" />
+            <stop offset="0.48" stopColor="var(--stack-blue)" />
+            <stop offset="1" stopColor="var(--stack-dark)" />
+          </linearGradient>
+
+          <linearGradient id="inset-fill" x1="0" y1="0.8" x2="1" y2="0.2">
+            <stop offset="0" stopColor="var(--stack-inset-dark)" />
+            <stop offset="1" stopColor="var(--stack-inset-blue)" />
+          </linearGradient>
+
+          <filter
+            id="stack-shadow"
+            x="-40%"
+            y="-40%"
+            width="190%"
+            height="200%"
+          >
+            <feDropShadow
+              dx="9"
+              dy="15"
+              stdDeviation="12"
+              floodColor="var(--stack-shadow)"
+              floodOpacity="0.27"
+            />
+          </filter>
+        </defs>
+
+        <g className="hero-orbits" fill="none">
+          <circle cx="308" cy="265" r="197" />
+          <circle cx="308" cy="265" r="146" />
+        </g>
+
+        <g className="location-label">
+          <circle cx="438.5" cy="7.5" r="2.5" />
+          <text x="449" y="9">BASED IN TUNIS, TUNISIA</text>
+        </g>
+
+        <g className="hero-sparks" aria-hidden="true">
+          <text x="65" y="114">+</text>
+          <text x="563" y="434">+</text>
+        </g>
+
+        <g
+          className={`hero-stack${isPaused ? " is-paused" : ""}`}
+          filter="url(#stack-shadow)"
+        >
+          {[6, 5, 4, 3, 2, 1, 0].map((layer) => (
+            <g key={layer} transform={`translate(0 ${layer * 20.5})`}>
+              <path
+                d={surface}
+                transform="translate(0 4)"
+                className="layer-edge"
+              />
+              <path
+                d={surface}
+                fill="url(#layer-fill)"
+                className={
+                  layer === 0
+                    ? "layer-surface top-surface"
+                    : "layer-surface"
+                }
+              />
+            </g>
+          ))}
+
+          <path
+            className="stack-inset"
+            fill="url(#inset-fill)"
+            d="M219 207 L309 179 Q323 173 335 181 L401 224 Q411 231 400 235 L292 273 Q279 278 269 269 L215 223 Q204 213 219 207 Z"
           />
-        ))}
-        <div className="hero-stack-top">
-          <span className="hero-stack-inset" />
-        </div>
-      </div>
-      <span className="hero-art-caption">
-        THINK. BUILD. REFINE.
-      </span>
-      <span className="hero-art-note">
-        <span className="hero-art-note-arrow" aria-hidden="true">↗</span>
-        <span>
-        Made to connect.
-        <br />
-        Built to last.
-        </span>
-      </span>
-      <span className="hero-art-coordinates" aria-hidden="true">
-        36.8065° N / 10.1815° E
-      </span>
+        </g>
+
+        <text
+          className="hero-art-coordinates"
+          transform="translate(580 276) rotate(90)"
+        >
+          36.8065° N / 10.1815° E
+        </text>
+
+        <text className="hero-art-caption" x="252" y="474">
+          THINK. BUILD. REFINE.
+        </text>
+
+        <g className="hero-art-note" transform="rotate(-7 510 474)">
+          <text className="hero-art-note-arrow" x="458" y="474">↗</text>
+          <text x="478" y="473">Made to connect.</text>
+          <text x="479" y="491">Built to last.</text>
+        </g>
+      </svg>
+
       <button
         type="button"
         className="hero-art-control"
-        aria-label={isPaused ? "Resume stack animation" : "Pause stack animation"}
+        aria-label={
+          isPaused ? "Resume stack animation" : "Pause stack animation"
+        }
         aria-pressed={isPaused}
         onClick={() => setIsPaused((paused) => !paused)}
       >
-        {isPaused ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path className="play-icon" d="M8 5v14l11-7z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {isPaused ? (
+            <path d="M8 5v14l11-7z" />
+          ) : (
             <path d="M9 6v12M15 6v12" />
-          </svg>
-        )}
+          )}
+        </svg>
       </button>
     </div>
   );
@@ -338,17 +410,7 @@ export default function Home() {
                   What I can do <ArrowUpRight size={17} />
                 </a>
               </div>
-              <div className="hero-socials">
-                <a className="icon-link" href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub">
-                  <GithubIcon />
-                </a>
-                <a className="icon-link" href="https://linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                  <LinkedinIcon />
-                </a>
-                <a className="icon-link" href="mailto:meleksaket2003@gmail.com" aria-label="Email">
-                  <MailIconWrap />
-                </a>
-              </div>
+
             </div>
             <HeroArtwork />
           </div>
